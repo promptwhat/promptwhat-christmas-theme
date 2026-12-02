@@ -1,0 +1,5 @@
+{
+  "name": "promptwhat",
+  "owner": { "name": "promptwhat" },
+  "plugins": [{ "name": "christmas-theme", "source": "./", "category": "theme" }]
+}
