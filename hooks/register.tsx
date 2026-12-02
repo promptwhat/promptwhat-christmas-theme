@@ -47,13 +47,33 @@ const seeded = (start: number) => {
 
 // 천천히 흔들리며 내리는 눈. 바깥 g가 떨어지고 안쪽 원이 좌우로 흔들린다.
 const rndSnow = seeded(19)
-const SNOW = Array.from({ length: 56 }, (_, i) => {
+const SNOW = Array.from({ length: 150 }, (_, i) => {
   const x = Math.round(rndSnow() * 400)
   const y = Math.round(rndSnow() * 800)
   const r = (0.9 + rndSnow() * 2.1).toFixed(1)
   const fall = Math.round(16 + rndSnow() * 20)
   const delay = -Math.round(rndSnow() * fall)
   return `<g class="sn" style="animation-duration:${fall}s;animation-delay:${delay}s"><circle class="fk w${i % 3}" cx="${x}" cy="${y}" r="${r}"/></g>`
+}).join('')
+
+// 연출용 네온판: 하늘에 반짝이는 네 갈래 별.
+const rndSpark = seeded(41)
+const SPARK = Array.from({ length: 34 }, () => {
+  const x = Math.round(rndSpark() * 380 + 10)
+  const y = Math.round(rndSpark() * 560 + 20)
+  const k = (0.6 + rndSpark() * 1.1).toFixed(2)
+  const d = (1.6 + rndSpark() * 2.4).toFixed(1)
+  const delay = -(rndSpark() * 4).toFixed(1)
+  return `<g transform="translate(${x} ${y}) scale(${k})"><path class="spk" d="M0 -6 L1.2 -1.2 L6 0 L1.2 1.2 L0 6 L-1.2 1.2 L-6 0 L-1.2 -1.2Z" style="animation-duration:${d}s;animation-delay:${delay}s"/></g>`
+}).join('')
+// 넓은 창에선 장면 아래쪽만 보이므로, 눈 언덕 위에도 반짝이를 깐다(눈밭 반짝임).
+const SPARK_LOW = Array.from({ length: 46 }, () => {
+  const x = Math.round(rndSpark() * 390 + 5)
+  const y = Math.round(rndSpark() * 230 + 565)
+  const k = (0.35 + rndSpark() * 0.6).toFixed(2)
+  const d = (1.2 + rndSpark() * 2).toFixed(1)
+  const delay = -(rndSpark() * 4).toFixed(1)
+  return `<g transform="translate(${x} ${y}) scale(${k})"><path class="spk" d="M0 -6 L1.2 -1.2 L6 0 L1.2 1.2 L0 6 L-1.2 1.2 L-6 0 L-1.2 -1.2Z" style="animation-duration:${d}s;animation-delay:${delay}s"/></g>`
 }).join('')
 
 // 오른쪽 끝에 늘어진 전구 줄.
@@ -66,7 +86,7 @@ const GARLAND = [
     const color = BULB[i % 4]
     const duration = (3.6 + (i % 5) * 0.5).toFixed(1)
     const delay = -((i * 0.9) % 4).toFixed(1)
-    return `<g transform="translate(${x.toFixed(1)} ${y})"><circle class="glow" r="6" fill="${color}" style="animation-duration:${duration}s;animation-delay:${delay}s"/><ellipse class="bulb" rx="2.6" ry="3.8" fill="${color}" style="animation-duration:${duration}s;animation-delay:${delay}s"/></g>`
+    return `<g transform="translate(${x.toFixed(1)} ${y})"><circle class="glow" r="9" fill="${color}" style="animation-duration:${duration}s;animation-delay:${delay}s"/><ellipse class="bulb" rx="3" ry="4.4" fill="${color}" style="animation-duration:${duration}s;animation-delay:${delay}s"/></g>`
   }),
 ].join('')
 
@@ -142,7 +162,7 @@ const BURST_MS = 6000
 const burst = atom({ plugin: 'christmas-theme', key: 'burst' } as const, 0, { shape: 'burst-1' })
 const rndBurst = seeded(77)
 const BURST = [
-  '<style>.bf{fill:#ffffff;stroke:#a9c0cf;stroke-width:.4;animation-name:pour;animation-timing-function:ease-in;animation-iteration-count:1;animation-fill-mode:both}',
+  '<style>.bf{fill:#ffffff;stroke:#ffe9a8;stroke-width:.6;animation-name:pour;animation-timing-function:ease-in;animation-iteration-count:1;animation-fill-mode:both}',
   '@keyframes pour{from{transform:translate(0,0)}to{transform:translate(var(--d),860px)}}',
   '@media (prefers-reduced-motion:reduce){.bf{display:none}}</style>',
   ...Array.from({ length: 90 }, () => {
@@ -160,53 +180,78 @@ const SCENE = [
   '<defs>',
   '<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop class="k0" offset="0"/><stop class="k1" offset="1"/></linearGradient>',
   '<linearGradient id="edge" x1="0" y1="0" x2="1" y2="0"><stop class="e0" offset="0"/><stop class="e0" offset="1" stop-opacity="0"/></linearGradient>',
+  '<filter id="neon" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>',
+  '<radialGradient id="aur1"><stop offset="0" stop-color="#2bffb1" stop-opacity=".55"/><stop offset="1" stop-color="#2bffb1" stop-opacity="0"/></radialGradient>',
+  '<radialGradient id="aur2"><stop offset="0" stop-color="#c45bff" stop-opacity=".45"/><stop offset="1" stop-color="#c45bff" stop-opacity="0"/></radialGradient>',
   '</defs>',
   '<style>',
   '.k0{stop-color:#e4ede2}.k1{stop-color:#d2e0cf}.e0{stop-color:#d2e0cf}',
   '.fk{fill:#ffffff;stroke:#9fb6c4;stroke-width:.5;opacity:.55}',
-  '.wire{fill:none;stroke:#8a7356;stroke-width:1}.glow{opacity:.22}',
+  '.wire{fill:none;stroke:#b88a2a;stroke-width:1}.glow{opacity:.45}.spk{fill:#fff7d6}.aur{opacity:.55}',
   '.g1{fill:#eef4ec}.g2{fill:#f8fbf6}.tr{fill:#2f6b48}.tr2{fill:#3d7d57}.trk{fill:#6b4a32}.st{fill:#e2a92b}',
-  '@media (prefers-color-scheme: dark){.k0{stop-color:#08160f}.k1{stop-color:#0e1d16}.e0{stop-color:#0e1d16}.fk{fill:#fffaf0;stroke:none;opacity:.45}.wire{stroke:#4a3c2c}.glow{opacity:.4}.g1{fill:#16291f}.g2{fill:#1c3327}.tr{fill:#1d4a33}.tr2{fill:#245a3e}.trk{fill:#3b2a1d}.st{fill:#f2c14e}}',
+  '@media (prefers-color-scheme: dark){.k0{stop-color:#040816}.k1{stop-color:#0a1d26}.e0{stop-color:#0a1d26}.fk{fill:#ffffff;stroke:none;opacity:.85}.wire{stroke:#ffcf5a;stroke-width:1.2}.glow{opacity:.85}.g1{fill:#0f2530}.g2{fill:#132e38}.tr{fill:#0e3b2c;stroke:#4dffa6;stroke-width:1.3}.tr2{fill:#11473a;stroke:#4dffa6;stroke-width:1.3}.trk{fill:#3b2a1d}.st{fill:#ffe27a}.spk{fill:#ffffff}.aur{opacity:1}}',
   '.sn{animation-name:sink;animation-timing-function:linear;animation-iteration-count:infinite}',
   '@keyframes sink{from{transform:translateY(-820px)}to{transform:translateY(820px)}}',
   '.w0{animation:sway 6s ease-in-out infinite alternate}.w1{animation:sway 8s ease-in-out -3s infinite alternate}.w2{animation:sway 10s ease-in-out -5s infinite alternate}',
   '@keyframes sway{from{transform:translateX(-12px)}to{transform:translateX(12px)}}',
   '.bulb,.glow{animation-name:twinkle;animation-timing-function:ease-in-out;animation-iteration-count:infinite;animation-direction:alternate}',
-  '@keyframes twinkle{from{fill-opacity:1}to{fill-opacity:.5}}',
+  '@keyframes twinkle{from{fill-opacity:1}to{fill-opacity:.15}}',
+  '.spk{transform-box:fill-box;transform-origin:center;animation:sparkle 2s ease-in-out infinite alternate}',
+  '@keyframes sparkle{from{opacity:.15;transform:scale(.4) rotate(0deg)}to{opacity:1;transform:scale(1.15) rotate(45deg)}}',
+  '.aur{animation:aur 7s ease-in-out infinite alternate}',
+  '@keyframes aur{from{transform:translateX(-30px)}to{transform:translateX(30px)}}',
   '.ride{animation:glide 66s linear -30s infinite}',
   '@keyframes glide{0%{transform:translate(300px,-18px)}50%{transform:translate(20px,-36px)}100%{transform:translate(-280px,-12px)}}',
   '.hop{animation:hop 1.3s ease-in-out infinite}',
   '@keyframes hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.5px)}}',
-  '@media (prefers-reduced-motion:reduce){.sn,.fk,.ride,.hop,.bulb,.glow{animation:none}}',
+  '@media (prefers-reduced-motion:reduce){.sn,.fk,.ride,.hop,.bulb,.glow,.spk,.aur{animation:none}}',
   '</style>',
   '<rect width="400" height="800" fill="url(#sky)"/>',
-  SNOW,
-  GARLAND,
-  GROUND,
+  '<g class="aur"><ellipse cx="120" cy="260" rx="230" ry="90" fill="url(#aur1)"/><ellipse cx="300" cy="360" rx="200" ry="80" fill="url(#aur2)"/><ellipse cx="110" cy="600" rx="170" ry="34" fill="url(#aur1)"/><ellipse cx="290" cy="640" rx="170" ry="30" fill="url(#aur2)"/></g>',
+  `<g filter="url(#neon)">${SPARK}</g>`,
+  `<g filter="url(#neon)">${SNOW}</g>`,
+  `<g filter="url(#neon)">${GARLAND}</g>`,
+  `<g filter="url(#neon)">${GROUND}</g>`,
+  `<g filter="url(#neon)">${SPARK_LOW}</g>`,
   '<rect x="0" y="0" width="40" height="800" fill="url(#edge)"/>',
-  `<g transform="translate(220 560) scale(1.2)" opacity=".3"><g class="ride">${SLEIGH}</g></g>`,
+  `<g transform="translate(220 560) scale(1.2)" opacity=".75" filter="url(#neon)"><g class="ride">${SLEIGH}</g></g>`,
   '</svg>',
 ].join('')
 
 // 보낸 말풍선 테두리 전구: 한 칸(16pt)에 두 알씩 담아 그 크기 그대로 반복한다. 말풍선이 작아도 전구가 눌리지 않는다.
 const dot = (x: number, y: number, r: number) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`
-const bulb = (x: number, y: number, color: `#${string}`) => [
-  { d: dot(x, y, 3.6), color: `${color}55` as `#${string}` },
-  { d: dot(x, y, 2.2), color },
+// 전구 색은 이름 붙은 색으로 둬서 라이트·다크를 따라간다: 낮엔 불 끈 깊은 색 유리알, 밤엔 밝게 켜진 전구.
+// 파랑은 이름 붙은 색이 없어 두 모드에 다 어울리는 중간 파랑 하나로 둔다.
+const RED = { glow: 'bg-accent', core: 'fill-accent' } as const
+const GREEN = { glow: 'bg-success', core: 'fill-success' } as const
+const GOLD = { glow: 'bg-warning', core: 'fill-warning' } as const
+const BLUE = { glow: '#4f8fe033', core: '#4f8fe0' } as const
+type Bulb = typeof RED | typeof GREEN | typeof GOLD | typeof BLUE
+const bulb = (x: number, y: number, c: Bulb) => [
+  { d: dot(x, y, 3.6), color: c.glow },
+  { d: dot(x, y, 2.2), color: c.core },
 ]
 const LIGHTS = [
-  ...bulb(20, 4, '#ff4d5e'), ...bulb(28, 4, '#3ee07a'),
-  ...bulb(20, 44, '#ffd24a'), ...bulb(28, 44, '#4fa8ff'),
-  ...bulb(4, 20, '#4fa8ff'), ...bulb(4, 28, '#ffd24a'),
-  ...bulb(44, 20, '#3ee07a'), ...bulb(44, 28, '#ff4d5e'),
-  ...bulb(6.5, 6.5, '#ffd24a'), ...bulb(41.5, 6.5, '#4fa8ff'),
-  ...bulb(6.5, 41.5, '#3ee07a'), ...bulb(41.5, 41.5, '#ff4d5e'),
+  ...bulb(20, 4, RED), ...bulb(28, 4, GREEN),
+  ...bulb(20, 44, GOLD), ...bulb(28, 44, BLUE),
+  ...bulb(4, 20, BLUE), ...bulb(4, 28, GOLD),
+  ...bulb(44, 20, GREEN), ...bulb(44, 28, RED),
+  ...bulb(6.5, 6.5, GOLD), ...bulb(41.5, 6.5, BLUE),
+  ...bulb(6.5, 41.5, GREEN), ...bulb(41.5, 41.5, RED),
 ]
+
+// 말풍선 테두리 금색: 낮엔 진한 금색 실선, 밤엔 밝은 금빛 네온. 모드별로 색을 줄 수 있는 칸이
+// 메시지 색 넷뿐이라 쓰지 않는 bg-assistant-message 칸에 담고, 답변 쪽엔 투명 규칙을 따로 둔다.
+theme.inputs = {
+  ...theme.inputs,
+  light: { ...theme.inputs?.light, 'bg-assistant-message': '#9a6f1f' },
+  dark: { ...theme.inputs?.dark, 'bg-assistant-message': '#ffd56b' },
+}
 
 const LOOK: ThemeSetArgs = {
   colors: theme,
   // 대화창 전체에 테두리 없는 눈 안개를 고르게 깔아, 상자 없이도 글이 읽히게 한다.
-  backdrop: { scene: 'promptwhat-christmas', glass: { blur: 0, opacity: 0.75 } },
+  backdrop: { scene: 'promptwhat-christmas-neon', glass: { blur: 0, opacity: 0.75 } },
 }
 
 const STYLED: ThemeSetArgs = {
@@ -214,11 +259,13 @@ const STYLED: ThemeSetArgs = {
   style: {
     // 상자 없이 읽히도록 글자를 한 단계 굵게.
     Text: { fontWeight: 'medium' },
+    // 답변은 상자 없이 그대로: 테두리 금색을 담아 둔 칸이 답변 바탕으로 번지지 않게 막는다.
+    AssistantMessage: { backgroundColor: 'transparent' },
     // 보낸 말풍선: 금빛 네온 선을 따라 크리스마스 전구가 둘러진 테두리, 둘레엔 은은한 빛 번짐.
     UserMessage: {
       backgroundColor: 'surface-1',
       padding: 16,
-      shadow: { blur: 14, color: '#ffcf5a55' },
+      shadow: { blur: 14, color: 'bg-warning' },
       fill: {
         vector: {
           viewBox: 48,
@@ -226,7 +273,7 @@ const STYLED: ThemeSetArgs = {
           slice: 16,
           paths: [
             { d: 'M10 4H38Q44 4 44 10V38Q44 44 38 44H10Q4 44 4 38V10Q4 4 10 4Z', color: 'surface-1' },
-            { d: 'M10 4H38Q44 4 44 10V38Q44 44 38 44H10Q4 44 4 38V10Q4 4 10 4Z', color: '#ffd56b', strokeWidth: 1.4 },
+            { d: 'M10 4H38Q44 4 44 10V38Q44 44 38 44H10Q4 44 4 38V10Q4 4 10 4Z', color: 'bg-assistant-message', strokeWidth: 1.4 },
             ...LIGHTS,
           ],
         },
@@ -261,7 +308,7 @@ export const register: Register = on => {
     }
     const { Svg } = $.ui.resolve(e)
     const id = await read($, burst)
-    const source = id > 0 ? SCENE.replace('</svg>', `<g id="b${id}">${BURST}</g></svg>`) : SCENE
+    const source = id > 0 ? SCENE.replace('</svg>', `<g id="b${id}" filter="url(#neon)">${BURST}</g></svg>`) : SCENE
 
     return <Svg source={source} alt="눈 내리는 크리스마스 숲 위로 썰매가 지나간다" isInteractive />
   })
